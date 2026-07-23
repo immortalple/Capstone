@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outdoor Learning Report — Student 038XXXX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./Outdoor Learning Report — Student 038XXXX_files/css2" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --card:#FFFFFF;
+  --line:#DCD9CE;
+  --green:#2D6A4F;
+  --hiking:#FF9800;
+  --wildlife:#F50057;
+  --plants:#2D6A4F;
+  --weather:#3B6EA5;
+  --stargazing:#651FFF;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Public Sans",system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+
+header{
+  border-bottom:3px solid var(--ink);
+  padding-bottom:18px;
+  margin-bottom:26px;
+}
+.eyebrow{
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);font-weight:700;margin:0 0 6px;
+}
+h1{
+  font-family:"Bitter",serif;font-weight:800;
+  font-size:clamp(26px,4.5vw,38px);margin:0 0 8px;line-height:1.15;
+}
+.meta{
+  display:flex;flex-wrap:wrap;gap:6px 22px;
+  font-size:13px;color:var(--muted);
+}
+.meta b{color:var(--ink);font-weight:600}
+
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;margin-bottom:28px;
+}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:14px 16px;
+}
+.stat b{
+  display:block;font-family:"Bitter",serif;font-size:26px;font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+h2{
+  font-family:"Bitter",serif;font-weight:800;font-size:20px;
+  margin:34px 0 4px;
+}
+.sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+
+.pie-panel{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:22px;display:flex;flex-wrap:wrap;gap:26px;align-items:center;
+}
+.pie-panel svg{flex:0 0 auto;width:220px;height:220px}
+.legend{flex:1;min-width:240px}
+.legend-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;
+}
+.legend-row:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.legend-row .n{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.legend-row .p{width:52px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.empty-note{font-size:13.5px;color:var(--muted)}
+
+.domains{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.domain{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  border-top:1px solid var(--line);padding:16px 18px 14px;
+}
+.domain h3{
+  font-family:"Bitter",serif;font-weight:800;font-size:17px;margin:0;
+  display:flex;align-items:baseline;gap:8px;
+}
+.domain h3 small{
+  margin-left:auto;font-family:"Public Sans";font-size:12px;font-weight:600;
+  color:var(--muted);
+}
+.outcome{margin-top:12px}
+.outcome .row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.tag{
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  white-space:nowrap;
+}
+.tag.t0{color:#9AA097}
+.tag.t1{color:#B0781B}
+.tag.t2{color:#3B6EA5}
+.tag.t3{color:var(--green)}
+.track{height:6px;background:#ECEAE2;border-radius:3px;margin-top:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--dc,var(--green));border-radius:3px;transition:width .5s ease}
+
+
+details{
+  margin-top:30px;border:1px solid var(--line);border-radius:8px;
+  background:var(--card);padding:14px 18px;
+}
+summary{cursor:pointer;font-weight:700;font-size:14px}
+.entry{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.entry label{font-size:13px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.entry input{
+  width:90px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;
+  font:inherit;font-variant-numeric:tabular-nums;
+}
+.entry input:focus{outline:2px solid var(--green);outline-offset:1px}
+.btnrow{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+button{
+  font:inherit;font-weight:700;font-size:13.5px;border-radius:6px;cursor:pointer;
+  padding:9px 16px;border:1px solid var(--ink);
+}
+.primary{background:var(--ink);color:#fff}
+.ghost{background:transparent;color:var(--ink)}
+button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+.source-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+footer{
+  margin-top:44px;border-top:1px solid var(--line);padding-top:14px;
+  font-size:12px;color:var(--muted);
+}
+@media print{
+  details,.btnrow{display:none}
+  body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  .track i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow"></p>
+  <h1>Dashboard</h1>
+  <div class="meta">
+    <span><b>038XXXX</b></span>
+    <span><b id="today"></b></span>
+  </div>
+</header>
+
+<div class="stats" id="stats" aria-label="Overview statistics"><div class="stat"><b>0</b><span>Activities</span></div><div class="stat"><b>0</b><span>Level</span></div><div class="stat"><b>0</b><span>Points</span></div><div class="stat"><b>0 / 5</b><span>Domains</span></div><div class="stat"><b>0 / 15</b><span>Outcomes</span></div></div>
+
+<h2></h2>
+<p class="sub"></p>
+<div class="pie-panel">
+  <svg id="pie" viewBox="0 0 200 200" role="img" aria-label="Pie chart of activities by learning domain"><circle cx="100" cy="100" r="88" fill="#ECEAE2"></circle>
+            <text x="100" y="100" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#6B6F66"></text></svg>
+  <div class="legend" id="legend"><p class="empty-note"></p></div>
+</div>
+
+
+<p class="sub"></p>
+<div class="domains" id="domains"><div class="domain" style="--dc:#E0862C">
+      <h3>Hiking<small>0 activities</small></h3><div class="outcome">
+        <div class="row"><span>Trail safety</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Navigation skills</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Physical endurance</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div>
+    </div><div class="domain" style="--dc:#B23A48">
+      <h3>Wildlife<small>0 activities</small></h3><div class="outcome">
+        <div class="row"><span>Observation skills</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Animal behavior understanding</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Evidence recording</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div>
+    </div><div class="domain" style="--dc:#2D6A4F">
+      <h3>Plants<small>0 activities</small></h3><div class="outcome">
+        <div class="row"><span>Species identification</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Ecosystem awareness</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Biodiversity appreciation</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div>
+    </div><div class="domain" style="--dc:#3B6EA5">
+      <h3>Weather<small>0 activities</small></h3><div class="outcome">
+        <div class="row"><span>Climate patterns</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Data collection</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Scientific thinking</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div>
+    </div><div class="domain" style="--dc:#5B4B8A">
+      <h3>Stargazing<small>0 activities</small></h3><div class="outcome">
+        <div class="row"><span>Constellations</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Moon phases</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div><div class="outcome">
+        <div class="row"><span>Astronomy fundamentals</span><span class="tag t0">Not started</span></div>
+        <div class="track"><i style="width:0%"></i></div>
+      </div>
+    </div></div>
+
+
+<details id="entry-panel">
+  <summary></summary>
+  <p class="source-note" id="source-note"></p>
+  <div class="entry" id="entry">
+    <label>
+      <input type="number" min="0" step="1" id="in-Hiking" value="0">
+    </label>
+    <label>
+      <input type="number" min="0" step="1" id="in-Wildlife" value="0">
+    </label>
+    <label>
+      <input type="number" min="0" step="1" id="in-Plants" value="0">
+    </label>
+    <label>
+      <input type="number" min="0" step="1" id="in-Weather" value="0">
+    </label>
+    <label>
+      <input type="number" min="0" step="1" id="in-Stargazing" value="0">
+    </label></div>
+  <div class="btnrow">
+    <button class="primary" id="apply"></button>
+    <button class="ghost" id="load-sample">sample</button>
+  </div>
+</details>
+
+<footer>
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const DOMAINS = [
+  { key:"Hiking", color:"var(--hiking)", hex:"#FF9800",
+    outcomes:["Trail safety","Navigation skills","Physical endurance"] },
+  { key:"Wildlife", color:"var(--wildlife)", hex:"#F50057",
+    outcomes:["Observation skills","Animal behavior understanding","Evidence recording"] },
+  { key:"Plants", color:"var(--plants)", hex:"#228B22",
+    outcomes:["Species identification","Ecosystem awareness","Biodiversity appreciation"] },
+  { key:"Weather", color:"var(--weather)", hex:"#03A9F4",
+    outcomes:["Climate patterns","Data collection","Scientific thinking"] },
+  { key:"Stargazing", color:"var(--stargazing)", hex:"#651FFF",
+    outcomes:["Constellations","Moon phases","Astronomy fundamentals"] },
+];
+
+const OUTCOME_GOALS = [3, 5, 8];
+
+const SAMPLE = { Hiking:6, Wildlife:3, Plants:8, Weather:1, Stargazing:4 };
+
+let counts = Object.fromEntries(DOMAINS.map(d => [d.key, 0]));
+let source = "empty";
+
+try {
+  const saved = JSON.parse(localStorage.badges || "null");
+  if (saved && saved.counts) {
+    DOMAINS.forEach(d => counts[d.key] = Math.max(0, +saved.counts[d.key] || 0));
+    source = "app";
+  }
+} catch (e) {}
+
+const total  = c => DOMAINS.reduce((a,d) => a + c[d.key], 0);
+const points = c => total(c) * 25;
+const level  = c => Math.floor(points(c) / 100);
+
+function band(count, goal){
+  if (count <= 0) return { label:"Not started", cls:"t0" };
+  if (count <= 2) return { label:"Emerging",    cls:"t1" };
+  if (count <  goal || count <= 4) return { label:"Developing", cls:"t2" };
+  return { label:"Proficient", cls:"t3" };
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function renderStats(){
+  const t = total(counts);
+  const engaged = DOMAINS.filter(d => counts[d.key] > 0).length;
+  const proficient = DOMAINS.reduce((n,d) =>
+    n + d.outcomes.filter((_,i) => counts[d.key] >= OUTCOME_GOALS[i]).length, 0);
+  $("stats").innerHTML = [
+    [t, "Activities"],
+    [level(counts), "Level"],
+    [points(counts), "Points"],
+    [engaged + " / 5", "Domains"],
+    [proficient + " / 15", "Outcomes"],
+  ].map(([v,l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+function renderPie(){
+  const svg = $("pie"), t = total(counts);
+  const cx = 100, cy = 100, r = 88;
+  let html = "";
+
+  if (t === 0) {
+    html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF"/>
+            <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle"
+                  font-size="12" fill="#FFFFFF"></text>`;
+  } else {
+    let angle = -Math.PI / 2;
+    DOMAINS.forEach(d => {
+      const v = counts[d.key];
+      if (!v) return;
+      const frac = v / t;
+      if (frac >= 0.999) {      
+        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${d.hex}"/>`;
+        angle += Math.PI * 2;
+        return;
+      }
+      const a2 = angle + frac * Math.PI * 2;
+      const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(a2),    y2 = cy + r * Math.sin(a2);
+      const large = frac > 0.5 ? 1 : 0;
+      html += `<path d="M${cx} ${cy} L${x1.toFixed(2)} ${y1.toFixed(2)}
+                A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                fill="${d.hex}" stroke="#F7F6F1" stroke-width="2"><title>${d.key}: ${v}</title></path>`;
+      angle = a2;
+    });
+  }
+  svg.innerHTML = html;
+
+  $("legend").innerHTML = t === 0
+    ? `<p class="empty-note"></p>`
+    : DOMAINS.map(d => {
+        const v = counts[d.key], pct = (v / t * 100);
+        return `<div class="legend-row">
+          <span class="dot" style="background:${d.hex}"></span>
+          <span>${d.key}</span>
+          <span class="p">${pct.toFixed(0)}%</span>
+        </div>`;
+      }).join("");
+}
+
+function renderDomains(){
+  $("domains").innerHTML = DOMAINS.map(d => {
+    const c = counts[d.key];
+    const rows = d.outcomes.map((name,i) => {
+      const goal = OUTCOME_GOALS[i];
+      const pct = Math.min(c / goal * 100, 100);
+      const b = band(c, goal);
+      return `<div class="outcome">
+        <div class="row"><span>${esc(name)}</span><span class="tag ${b.cls}">${b.label}</span></div>
+        <div class="track"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join("");
+    return `<div class="domain" style="--dc:${d.hex}">
+      <h3>${d.key}</h3>${rows}
+    </div>`;
+  }).join("");
+}
+
+
+function renderEntry(){
+  $("entry").innerHTML = DOMAINS.map(d => `
+    <label>${d.key}
+      <input type="number" min="0" step="1" id="in-${d.key}" value="${counts[d.key]}">
+    </label>`).join("");
+  $("source-note").textContent =
+    source === "app"    ? "" :
+    source === "sample" ? "" :
+    "";
+}
+
+function renderAll(){
+  $("today").textContent = new Date().toLocaleDateString(undefined,
+    { year:"numeric", month:"long", day:"numeric" });
+  renderStats(); renderPie(); renderDomains(); renderInsights(); renderEntry();
+}
+
+$("apply").addEventListener("click", () => {
+  DOMAINS.forEach(d => counts[d.key] = Math.max(0, Math.floor(+$("in-"+d.key).value || 0)));
+  source = "manual";
+  renderAll();
+});
+$("load-sample").addEventListener("click", () => {
+  counts = { ...SAMPLE };
+  source = "sample";
+  renderAll();
+});
+
+if (source === "empty") { $("entry-panel").open = true; }
+renderAll();
+</script>
+
+
+</body></html>

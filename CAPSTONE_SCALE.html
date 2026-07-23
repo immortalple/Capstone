@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nature Badges - Student ID 038XXXX</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;font-family:system-ui;background:#fff;color:#111;max-width:520px;margin-inline:auto;padding:16px}
+h1{font-size:20px}
+#stats{display:flex;justify-content:space-around;text-align:center;margin:12px 0}
+#stats b{display:block;font-size:18px}
+#stats span{font-size:11px;color:#666}
+button{background:#e5e5e5;color:#111;border:0;border-radius:16px;padding:8px 12px;margin:3px;cursor:pointer}
+#msg{font-size:13px;color:#555;min-height:1.2em;margin:8px 0}
+.badge{border-top:1px solid #ddd;padding:8px 0;font-size:13px}
+.badge b{font-size:14px}
+.badge .st{float:right;color:#00BFFF}
+.bar{height:4px;background:#FFD700;border-radius:2px;margin-top:5px}
+.bar i{display:block;height:100%;background:#4af;border-radius:2px}
+#pop{position:fixed;inset:0;background:#05050ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:in .5s}
+@keyframes in{from{opacity:0;transform:scale(.9)}}
+#pop canvas{width:min(60vw,240px);image-rendering:pixelated}
+#pop h2{font-family:monospace;letter-spacing:3px;text-align:center}
+#reset{background:#e5e5e5;float:right}
+</style></head><body>
+<h1>Nature Badges - Student ID 038XXXX<button id="r" onclick="if(prompt('Username')=='admin'&&prompt('Password')=='admin'){if(confirm('Reset all progress?')){localStorage.clear();location.reload()}}else alert('Access denied')">Reset</button></h1>
+<div id="stats"></div>
+<div id="cats"></div>
+<div id="msg"></div>
+<div id="list"></div>
+<script>
+const CATS=["Hiking","Wildlife","Plants","Weather","Stargazing"];
+const BADGES=[
+ ...[[1,"First Steps"],[10,"Explorer"],[25,"Adventurer"]].map(([n,name])=>({id:"t"+n,name,desc:`Log ${n} activit${n==1?"y":"ies"}`,goal:s=>[s.total,n]})),
+ ...[["Hiking","Trailblazer"],["Wildlife","Wildlife Watcher"],["Plants","Botanist"],["Weather","Storm Chaser"],["Stargazing","Stargazer"]].map(([c,name])=>({id:"c"+c,name,desc:`5 ${c.toLowerCase()} activities`,goal:s=>[s.counts[c],5]})),
+ ...[[100,"Point Collector"],[500,"Point Master"]].map(([n,name])=>({id:"p"+n,name,desc:`Earn ${n} points`,goal:s=>[s.points,n]})),
+ ...[[5,"Rising Ranger"],[10,"Nature Legend"]].map(([n,name])=>({id:"l"+n,name,desc:`Reach level ${n}`,goal:s=>[s.level,n]})),
+];
+const S=JSON.parse(localStorage.badges||"0")||{counts:Object.fromEntries(CATS.map(c=>[c,0])),unlocked:[]};
+const calc=()=>{S.total=CATS.reduce((a,c)=>a+S.counts[c],0);S.points=S.total*25;S.level=(S.points/100|0)+0};
+const msg=t=>document.getElementById("msg").textContent=t;
+
+function log(cat){
+ const lv=S.level;S.counts[cat]++;calc();
+ const nw=BADGES.filter(b=>{const[c,t]=b.goal(S);return c>=t&&!S.unlocked.includes(b.id)});
+ nw.forEach(b=>S.unlocked.push(b.id));
+ localStorage.badges=JSON.stringify(S);
+ msg(nw.length?"Unlocked: "+nw.map(b=>b.name).join(", "):S.level>lv?`Level up! Now level ${S.level}`:`Logged ${cat} (${S.counts[cat]})`);
+ if(nw[0])pop(nw[0]);render();
+}
+
+// Pixel art per badge: p = pixel rows, c = char->color palette, n = neon glow color
+const ART={
+ t1:{n:"#FFB347",c:{O:"#FFB347",D:"#C77A1B",L:"#FFDFAE"},p:[ // First Steps: bootprint with treads
+  "...LLLL...",
+  "..OOOOOO..",
+  ".ODDDDDO..",
+  ".OOOOOOO..",
+  ".ODDDDO...",
+  "..OOOO....",
+  "..........",
+  "..LLLL....",
+  ".ODDDO....",
+  ".OOOOO....",
+  "..OOO....."]},
+ t10:{n:"#FF8C00",c:{R:"#FF1744",O:"#FF8C00",Y:"#FFEA00",B:"#8D6E63",D:"#5D4037"},p:[ // Explorer: flaming torch
+  ".....R.....",
+  "....ROR....",
+  "...ROYOR...",
+  "...ROYOR...",
+  "..ROYYYOR..",
+  "...OYYYO...",
+  "..DDDDDDD..",
+  "..DBBBBBD..",
+  "...BBBBB...",
+  "....BBB....",
+  "....DDD....",
+  "....BBB....",
+  "....BBB...."]},
+ t25:{n:"#FF1744",c:{P:"#B0BEC5",R:"#FF1744",G:"#39FF14"},p:[ // Adventurer: summit flag
+  "..PRRRRRR..",
+  "..PRRRRRRR.",
+  "..PRRRRRR..",
+  "..PRRRR....",
+  "..P........",
+  "..P........",
+  "..P........",
+  "..P........",
+  "..P........",
+  ".GGGGG.....",
+  "GGGGGGGGGGG"]},
+ cHiking:{n:"#FF8C00",c:{R:"#FF1744",O:"#FF8C00",Y:"#FFEA00",W:"#8D6E63"},p:[ // Trailblazer: campfire
+  ".....R.....",
+  "....RR.....",
+  "....ROR....",
+  "...RROR....",
+  "...ROYOR...",
+  "..RROYORR..",
+  "..ROYYYOR..",
+  ".RROYYYORR.",
+  ".ROYYYYYOR.",
+  "..W.WWW.W..",
+  ".WWW...WWW."]},
+ cWildlife:{n:"#FF8C00",c:{O:"#FF8C00",W:"#FFFFFF",K:"#111111"},p:[ // Wildlife Watcher: fox
+  ".O.......O.",
+  ".OO.....OO.",
+  ".OWO...OWO.",
+  ".OOOOOOOOO.",
+  "OOOOOOOOOOO",
+  "OOKOOOOOKOO",
+  "OWWOOOOOWWO",
+  ".WWWOKOWWW.",
+  "..WWWWWWW.."]},
+ cPlants:{n:"#39FF14",c:{G:"#39FF14",D:"#0B8A0B"},p:[ // Botanist: leaf
+  "......GG..",
+  "....GGGG..",
+  "..GGGDGGG.",
+  ".GGGDGGGG.",
+  ".GGGDGGG..",
+  ".GGDGGG...",
+  "..GDGG....",
+  "...D......",
+  "..D.......",
+  ".D........"]},
+ cWeather:{n:"#FFEA00",c:{W:"#ECEFF1",Y:"#FFEA00"},p:[ // Storm Chaser: cloud + bolt
+  "..WWWW....",
+  ".WWWWWWW..",
+  "WWWWWWWWWW",
+  "WWWWWWWWWW",
+  "....YYY...",
+  "...YYY....",
+  "..YYYYY...",
+  "....YY....",
+  "...YY.....",
+  "..Y......."]},
+ cStargazing:{n:"#00E5FF",c:{T:"#ECEFF1",D:"#37474F",L:"#B3ECFF",M:"#546E7A",W:"#8D6E63"},p:[ // Stargazer: refractor telescope on tripod
+  "...........DL.",
+  ".........TTDL.",
+  "........TTTD..",
+  ".......TTTT...",
+  "......TTTT....",
+  ".....TTTT.....",
+  "....TTTT......",
+  "...DDTTM......",
+  "..DD...MM.....",
+  ".......MM.....",
+  "......WMMW....",
+  ".....W.MM.W...",
+  "....W..MM..W.."]},
+ p100:{n:"#FFD700",c:{B:"#8D6E63",D:"#5D4037",G:"#FFD700"},p:[ // Point Collector: treasure chest
+  ".BBBBBBBBB.",
+  "BBBBBBBBBBB",
+  "BDDDDDDDDDB",
+  "GGGGGGGGGGG",
+  "BDDDDGDDDDB",
+  "BDDDGGGDDDB",
+  "BDDDDGDDDDB",
+  "BDDDDDDDDDB",
+  "BBBBBBBBBBB"]},
+ p500:{n:"#FFD700",c:{G:"#FFD700",D:"#B8860B",W:"#FFFFFF",R:"#FF1744",C:"#00E5FF"},p:[ // Point Master: royal crown
+  "W.....W.....W",
+  "G..W..G..W..G",
+  "GG.G.GGG.G.GG",
+  "GGGGGGGGGGGGG",
+  "GGGGGGGGGGGGG",
+  "GGRGGGCGGGRGG",
+  "GGGGGGGGGGGGG",
+  "DDDDDDDDDDDDD"]},
+ l5:{n:"#FF00E5",c:{A:"#FF00E5"},p:[ // Rising Ranger: arrow up
+  "....AA....",
+  "...AAAA...",
+  "..AAAAAA..",
+  ".AAAAAAAA.",
+  "AAAAAAAAAA",
+  "...AAAA...",
+  "...AAAA...",
+  "...AAAA...",
+  "...AAAA..."]},
+ l10:{n:"#FFD700",c:{G:"#FFD700",W:"#FFFFFF"},p:[ // Nature Legend: trophy
+  "GGGGGGGGGG",
+  "G.GWGGGG.G",
+  "G.GGGGGG.G",
+  "GGGGGGGGGG",
+  ".GGGGGGGG.",
+  "..GGGGGG..",
+  "....GG....",
+  "....GG....",
+  "...GGGG...",
+  "..GGGGGG.."]},
+};
+
+function pop(b){
+ const d=document.createElement("div");d.id="pop";d.onclick=()=>d.remove();
+ const a=ART[b.id],neon=a?a.n:"#00E5FF";
+ const w=a?a.p[0].length:9,h=a?a.p.length:9;
+ d.innerHTML=`<canvas width=${w} height=${h}></canvas><h2 style="color:${neon};text-shadow:0 0 24px ${neon}">${b.name.toUpperCase()}</h2><p>BADGE UNLOCKED — tap to close</p>`;
+ const x=d.querySelector("canvas").getContext("2d");
+ if(a){
+  a.p.forEach((row,y)=>[...row].forEach((ch,i)=>{if(a.c[ch]){x.fillStyle=a.c[ch];x.fillRect(i,y,1,1)}}));
+ }else{ // fallback: mirrored noise
+  x.fillStyle=neon;
+  for(let y=0;y<9;y++)for(let i=0;i<5;i++)if(Math.random()<.55){x.fillRect(i,y,1,1);x.fillRect(8-i,y,1,1)}
+ }
+ document.body.append(d);
+}
+
+function render(){
+ calc();
+ stats.innerHTML=[["LV",S.level],["PTS",S.points],["LOGS",S.total],["BADGES",S.unlocked.length+"/"+BADGES.length]]
+  .map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+ cats.innerHTML=CATS.map(c=>`<button onclick="log('${c}')">${c} ${S.counts[c]}</button>`).join("");
+ list.innerHTML=BADGES.map(b=>{const[c,t]=b.goal(S),done=S.unlocked.includes(b.id);
+  return`<div class="badge"><span class="st">${done?"✔ UNLOCKED":Math.min(c,t)+"/"+t}</span><b>${b.name}</b><br>${b.desc}
+  ${done?"":`<div class="bar"><i style="width:${Math.min(c/t*100,100)}%"></i></div>`}</div>`}).join("");
+}
+render();
+</script></body></html>

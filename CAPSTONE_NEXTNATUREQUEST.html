@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextNatureQuest — Plan Builder</title>
+<style>
+  :root{
+    --paper:#FFFFFF; --card:#FFFFFF; --ink:#1B2620; --muted:#5E6B62;
+    --moss:#2E5A39; --moss-2:#3E7A4B; --fill:#FFFFFF; --clay:#BD6A38;
+    --line:#E4E2D7; --shadow:none;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --r:14px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#FFFFFF;color:var(--ink);font-family:var(--sans);line-height:1.5;
+    -webkit-font-smoothing:antialiased;font-size:15px}
+
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  .app{max-width:780px;margin:0 auto;padding:0 16px 64px}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:22px 2px 14px;border-bottom:1px solid var(--line)}
+  .brand{flex:1;min-width:200px}
+  .brand h1{margin:0;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:.2px}
+  .brand .leaf{color:var(--moss-2)}
+
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#FFFFFF}
+  .seg label{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);
+    padding:6px 16px;border-radius:999px;transition:all .15s}
+  #view-plan:checked + label,#view-forum:checked + label{background:#FFFFFF;color:var(--moss);border:1px solid var(--moss)}
+  .seg input:focus-visible + label{outline:2px solid var(--clay);outline-offset:2px}
+
+  .trail{display:flex;gap:0;margin:20px 0 8px;overflow-x:auto;scrollbar-width:none}
+  .trail::-webkit-scrollbar{display:none}
+  .stop{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;
+    cursor:pointer;position:relative;padding:4px 8px;min-width:64px}
+  .stop::before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;
+    background:var(--line);z-index:0}
+  .stop:first-of-type::before{display:none}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--moss-2);
+    background:var(--moss-2);z-index:1;transition:all .2s}
+  .stop .lbl{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .trail input:checked + .stop .dot{background:var(--clay);border-color:var(--clay)}
+  .trail input:checked + .stop .lbl{color:var(--ink)}
+  .trail input:focus-visible + .stop .dot{outline:2px solid var(--clay);outline-offset:3px}
+
+  .card{background:#FFFFFF;border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:18px;margin-top:14px}
+  .card h2{margin:0;font-family:var(--serif);font-weight:600;font-size:18px}
+
+  .field{margin-top:14px}
+  .field > label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);
+    background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    transition:border-color .15s}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
+  input:focus,textarea:focus{outline:none;border-color:var(--moss-2);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--moss-2) 18%,transparent)}
+  textarea{resize:vertical;min-height:64px;line-height:1.45}
+  .mono{font-family:var(--mono);font-size:12.5px}
+
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > .field{flex:1;min-width:120px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{cursor:pointer;border:1px solid var(--line);background:#FFFFFF;color:var(--muted);
+    font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;transition:all .15s}
+  .chips input:checked + .chip{background:#FFFFFF;border-color:var(--moss-2);color:var(--moss)}
+  .chips input:focus-visible + .chip{outline:2px solid var(--clay);outline-offset:2px}
+
+  .dcard .lv-c,.dcard .lv-a,.dcard .lv-p{display:none}
+  .dcard[data-dom="C"] .lv-c{display:flex}
+  .dcard[data-dom="A"] .lv-a{display:flex}
+  .dcard[data-dom="P"] .lv-p{display:flex}
+
+  .btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;
+    font:inherit;font-weight:600;font-size:14px;border-radius:10px;padding:11px 16px;border:1px solid var(--line);
+    background:#FFFFFF;color:var(--ink);text-align:center;transition:all .15s}
+  .btn:hover{border-color:var(--moss-2)}
+  .btn.primary{background:#FFFFFF;border-color:var(--moss);color:var(--moss)}
+  .btn.primary:hover{background:#FFFFFF;border-color:var(--moss-2)}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent}
+  .actions{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:140px}
+
+  .badge{display:inline-block;background:#FFFFFF;color:var(--moss);border:1px solid var(--line);
+    font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+  ul.tasks{margin:8px 0 0;padding-left:18px;color:var(--ink)}
+  ul.tasks li{padding:3px 0}
+
+  .panel{display:none}
+  body:has(#step-1:checked) .panel-1{display:block}
+  body:has(#step-2:checked) .panel-2{display:block}
+  body:has(#step-3:checked) .panel-3{display:block}
+  body:has(#step-4:checked) .panel-4{display:block}
+  body:has(#step-5:checked) .panel-5{display:block}
+  .view-forum{display:none}
+  body:has(#view-forum:checked) .view-plan{display:none}
+  body:has(#view-forum:checked) .view-forum{display:block}
+
+  .bar{height:6px;border-radius:999px;background:#FFFFFF;overflow:hidden}
+  .bar > i{display:block;height:100%;background:#FFFFFF}
+  .post .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .post .author{font-weight:700;color:var(--moss)}
+  .post .time{color:var(--muted);font-size:12px;margin-left:auto}
+  .post h3{margin:10px 0 0;font-size:16px}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+  @media (max-width:520px){
+    .brand{order:0;flex:1 1 100%}
+    .seg{order:1}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <h1>NextNature<span class="leaf">Quest</span></h1>
+    </div>
+    <div class="seg">
+      <input class="sr" type="radio" name="view" id="view-forum" checked>
+      <label for="view-forum">Forum</label>
+      <input class="sr" type="radio" name="view" id="view-plan">
+      <label for="view-plan">Plan</label>
+    </div>
+  </header>
+
+  <section class="view-plan">
+
+    <nav class="trail" aria-label="Steps">
+      <input class="sr" type="radio" name="step" id="step-1" checked>
+      <label class="stop" for="step-1"><span class="dot"></span><span class="lbl">Lesson</span></label>
+      <input class="sr" type="radio" name="step" id="step-2">
+      <label class="stop" for="step-2"><span class="dot"></span><span class="lbl">Outcomes</span></label>
+      <input class="sr" type="radio" name="step" id="step-3">
+      <label class="stop" for="step-3"><span class="dot"></span><span class="lbl">Detail</span></label>
+      <input class="sr" type="radio" name="step" id="step-4">
+      <label class="stop" for="step-4"><span class="dot"></span><span class="lbl">Explore</span></label>
+      <input class="sr" type="radio" name="step" id="step-5">
+      <label class="stop" for="step-5"><span class="dot"></span><span class="lbl">Export</span></label>
+    </nav>
+
+    <div class="panel panel-1">
+      <div class="card">
+        <h2>Lesson details</h2>
+        <div class="field"><label>Course header</label>
+          <input id="hdr" type="text" value="Capstone Project"></div>
+        <div class="row">
+          <div class="field"><label>Grade</label><input id="grade" type="text" value="4"></div>
+          <div class="field"><label>Subject</label><input id="subject" type="text" value="Science"></div>
+          <div class="field"><label>Duration (minutes)</label><input id="dur" type="number" value="60"></div>
+        </div>
+        <div class="field"><label>Topic</label>
+          <textarea id="topic" rows="2">Outdoor Exploration: Observing Living Things in the Schoolyard Habitat</textarea></div>
+      </div>
+      <div class="actions"><label class="btn" for="step-2">Next: outcomes</label></div>
+    </div>
+
+    <div class="panel panel-2">
+      <div class="card">
+        <h2>Learning outcomes</h2>
+      </div>
+      <div class="card">
+        <div class="field"><label>Outcome ID</label><input id="id1" type="text" value="LO1"></div>
+        <div class="field"><label>Description</label>
+          <textarea id="desc1" rows="2">Observe and record living things found in a local outdoor habitat</textarea></div>
+      </div>
+      <div class="card">
+        <div class="field"><label>Outcome ID</label><input id="id2" type="text" value="LO2"></div>
+        <div class="field"><label>Description</label>
+          <textarea id="desc2" rows="2">Classify the organisms observed by their observable features</textarea></div>
+      </div>
+      <div class="actions">
+        <label class="btn ghost" for="step-1">Back</label>
+        <label class="btn" for="step-3">Next: detail</label>
+      </div>
+    </div>
+
+    <div class="panel panel-3">
+      <div class="card">
+        <h2>Outcome detail</h2>
+      </div>
+
+      <div class="card dcard" id="dcard1" data-dom="C">
+        <h2 id="title1">LO1 — Details</h2>
+        <div class="field"><label>Domain</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="dom1" id="dom1c" value="C" checked><label class="chip" for="dom1c">Cognitive</label>
+            <input class="sr" type="radio" name="dom1" id="dom1a" value="A"><label class="chip" for="dom1a">Affective</label>
+            <input class="sr" type="radio" name="dom1" id="dom1p" value="P"><label class="chip" for="dom1p">Psychomotor</label>
+          </div>
+        </div>
+        <div class="field"><label>Level</label>
+          <div class="chips lv-c">
+            <input class="sr" type="radio" name="lvc1" id="lc1_1" value="1"><label class="chip" for="lc1_1">1 Remember</label>
+            <input class="sr" type="radio" name="lvc1" id="lc2_1" value="2" checked><label class="chip" for="lc2_1">2 Understand</label>
+            <input class="sr" type="radio" name="lvc1" id="lc3_1" value="3"><label class="chip" for="lc3_1">3 Apply</label>
+            <input class="sr" type="radio" name="lvc1" id="lc4_1" value="4"><label class="chip" for="lc4_1">4 Analyze</label>
+            <input class="sr" type="radio" name="lvc1" id="lc5_1" value="5"><label class="chip" for="lc5_1">5 Evaluate</label>
+            <input class="sr" type="radio" name="lvc1" id="lc6_1" value="6"><label class="chip" for="lc6_1">6 Create</label>
+          </div>
+          <div class="chips lv-a">
+            <input class="sr" type="radio" name="lva1" id="la1_1" value="1"><label class="chip" for="la1_1">1 Receiving</label>
+            <input class="sr" type="radio" name="lva1" id="la2_1" value="2" checked><label class="chip" for="la2_1">2 Responding</label>
+            <input class="sr" type="radio" name="lva1" id="la3_1" value="3"><label class="chip" for="la3_1">3 Valuing</label>
+            <input class="sr" type="radio" name="lva1" id="la4_1" value="4"><label class="chip" for="la4_1">4 Organization</label>
+            <input class="sr" type="radio" name="lva1" id="la5_1" value="5"><label class="chip" for="la5_1">5 Characterization</label>
+          </div>
+          <div class="chips lv-p">
+            <input class="sr" type="radio" name="lvp1" id="lp1_1" value="1"><label class="chip" for="lp1_1">1 Imitation</label>
+            <input class="sr" type="radio" name="lvp1" id="lp2_1" value="2" checked><label class="chip" for="lp2_1">2 Manipulation</label>
+            <input class="sr" type="radio" name="lvp1" id="lp3_1" value="3"><label class="chip" for="lp3_1">3 Precision</label>
+            <input class="sr" type="radio" name="lvp1" id="lp4_1" value="4"><label class="chip" for="lp4_1">4 Articulation</label>
+            <input class="sr" type="radio" name="lvp1" id="lp5_1" value="5"><label class="chip" for="lp5_1">5 Naturalization</label>
+          </div>
+        </div>
+        <div class="field"><label>Approach</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="app1" id="afl1" value="AfL" checked><label class="chip" for="afl1">AfL</label>
+            <input class="sr" type="radio" name="app1" id="aol1" value="AoL"><label class="chip" for="aol1">AoL</label>
+            <input class="sr" type="radio" name="app1" id="aal1" value="AaL"><label class="chip" for="aal1">AaL</label>
+          </div>
+        </div>
+        <div class="field"><label>Activity</label>
+          <textarea id="act1" rows="2">Habitat Walk with Field Observation Journal</textarea></div>
+        <div class="field"><label>Instrument</label>
+          <input id="ins1" type="text" value='"My Habitat Journal" recording sheet'></div>
+        <div class="row">
+          <div class="field"><label>Questions</label><input id="q1" type="number" value="8"></div>
+          <div class="field"><label>Marks each</label><input id="m1" type="number" value="2"></div>
+        </div>
+        <div class="field"><label>Assessment mode</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="mode1" id="m1n" value="none"><label class="chip" for="m1n">None</label>
+            <input class="sr" type="radio" name="mode1" id="m1p" value="peer" checked><label class="chip" for="m1p">Peer eval</label>
+            <input class="sr" type="radio" name="mode1" id="m1i" value="independent"><label class="chip" for="m1i">Independent</label>
+          </div>
+        </div>
+        <div class="field"><label>Score 2 — full marks</label>
+          <textarea id="r2_1" rows="2">Records 6+ organisms with location, sketch, and one feature each</textarea></div>
+        <div class="field"><label>Score 1 — partial</label>
+          <textarea id="r1_1" rows="2">Records some organisms but missing sketches or features</textarea></div>
+        <div class="field"><label>Score 0 — none</label>
+          <textarea id="r0_1" rows="2">Few or no organisms recorded / off-task</textarea></div>
+      </div>
+
+      <div class="card dcard" id="dcard2" data-dom="C">
+        <h2 id="title2">LO2 — Details</h2>
+        <div class="field"><label>Domain</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="dom2" id="dom2c" value="C" checked><label class="chip" for="dom2c">Cognitive</label>
+            <input class="sr" type="radio" name="dom2" id="dom2a" value="A"><label class="chip" for="dom2a">Affective</label>
+            <input class="sr" type="radio" name="dom2" id="dom2p" value="P"><label class="chip" for="dom2p">Psychomotor</label>
+          </div>
+        </div>
+        <div class="field"><label>Level</label>
+          <div class="chips lv-c">
+            <input class="sr" type="radio" name="lvc2" id="lc1_2" value="1"><label class="chip" for="lc1_2">1 Remember</label>
+            <input class="sr" type="radio" name="lvc2" id="lc2_2" value="2"><label class="chip" for="lc2_2">2 Understand</label>
+            <input class="sr" type="radio" name="lvc2" id="lc3_2" value="3" checked><label class="chip" for="lc3_2">3 Apply</label>
+            <input class="sr" type="radio" name="lvc2" id="lc4_2" value="4"><label class="chip" for="lc4_2">4 Analyze</label>
+            <input class="sr" type="radio" name="lvc2" id="lc5_2" value="5"><label class="chip" for="lc5_2">5 Evaluate</label>
+            <input class="sr" type="radio" name="lvc2" id="lc6_2" value="6"><label class="chip" for="lc6_2">6 Create</label>
+          </div>
+          <div class="chips lv-a">
+            <input class="sr" type="radio" name="lva2" id="la1_2" value="1"><label class="chip" for="la1_2">1 Receiving</label>
+            <input class="sr" type="radio" name="lva2" id="la2_2" value="2" checked><label class="chip" for="la2_2">2 Responding</label>
+            <input class="sr" type="radio" name="lva2" id="la3_2" value="3"><label class="chip" for="la3_2">3 Valuing</label>
+            <input class="sr" type="radio" name="lva2" id="la4_2" value="4"><label class="chip" for="la4_2">4 Organization</label>
+            <input class="sr" type="radio" name="lva2" id="la5_2" value="5"><label class="chip" for="la5_2">5 Characterization</label>
+          </div>
+          <div class="chips lv-p">
+            <input class="sr" type="radio" name="lvp2" id="lp1_2" value="1"><label class="chip" for="lp1_2">1 Imitation</label>
+            <input class="sr" type="radio" name="lvp2" id="lp2_2" value="2" checked><label class="chip" for="lp2_2">2 Manipulation</label>
+            <input class="sr" type="radio" name="lvp2" id="lp3_2" value="3"><label class="chip" for="lp3_2">3 Precision</label>
+            <input class="sr" type="radio" name="lvp2" id="lp4_2" value="4"><label class="chip" for="lp4_2">4 Articulation</label>
+            <input class="sr" type="radio" name="lvp2" id="lp5_2" value="5"><label class="chip" for="lp5_2">5 Naturalization</label>
+          </div>
+        </div>
+        <div class="field"><label>Approach</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="app2" id="afl2" value="AfL"><label class="chip" for="afl2">AfL</label>
+            <input class="sr" type="radio" name="app2" id="aol2" value="AoL" checked><label class="chip" for="aol2">AoL</label>
+            <input class="sr" type="radio" name="app2" id="aal2" value="AaL"><label class="chip" for="aal2">AaL</label>
+          </div>
+        </div>
+        <div class="field"><label>Activity</label>
+          <textarea id="act2" rows="2">Sorting Living Things by Features</textarea></div>
+        <div class="field"><label>Instrument</label>
+          <input id="ins2" type="text" value='"Sort and Group" classification worksheet'></div>
+        <div class="row">
+          <div class="field"><label>Questions</label><input id="q2" type="number" value="10"></div>
+          <div class="field"><label>Marks each</label><input id="m2" type="number" value="2"></div>
+        </div>
+        <div class="field"><label>Assessment mode</label>
+          <div class="chips">
+            <input class="sr" type="radio" name="mode2" id="m2n" value="none"><label class="chip" for="m2n">None</label>
+            <input class="sr" type="radio" name="mode2" id="m2p" value="peer"><label class="chip" for="m2p">Peer eval</label>
+            <input class="sr" type="radio" name="mode2" id="m2i" value="independent" checked><label class="chip" for="m2i">Independent</label>
+          </div>
+        </div>
+        <div class="field"><label>Score 2 — full marks</label>
+          <textarea id="r2_2" rows="2">Correct group AND a valid reason based on an observable feature</textarea></div>
+        <div class="field"><label>Score 1 — partial</label>
+          <textarea id="r1_2" rows="2">Correct group OR valid reason (one wrong)</textarea></div>
+        <div class="field"><label>Score 0 — none</label>
+          <textarea id="r0_2" rows="2">Incorrect grouping / no response</textarea></div>
+      </div>
+
+      <div class="actions">
+        <label class="btn ghost" for="step-2">Back</label>
+        <label class="btn" for="step-4">Next: explore</label>
+      </div>
+    </div>
+
+    <div class="panel panel-4">
+      <div class="card">
+        <h2>Exploration task generator</h2>
+        <div class="field"><label>who</label>
+          <input id="who" type="text" value="you, you and your partner, group"></div>
+        <div class="field"><label>what</label>
+          <input id="what" type="text" value="observe, record, classify, sort"></div>
+        <div class="field"><label>where</label>
+          <input id="where" type="text" value="schoolyard, habitat, outdoor"></div>
+        <div class="field"><label>obj</label>
+          <input id="obj" type="text" value="living things, organisms"></div>
+        <div class="field"><label>when</label>
+          <input id="whenS" type="text" value="this morning, break time, after class"></div>
+        <div class="actions">
+          <button class="btn primary full" id="genBtn" type="button">Generate 5 tasks</button>
+        </div>
+        <h2 style="margin-top:6px;font-size:15px">Generated exploration tasks</h2>
+        <ul class="tasks" id="taskList"></ul>
+      </div>
+      <div class="actions">
+        <label class="btn ghost" for="step-3">Back</label>
+        <label class="btn" for="step-5">Next: export</label>
+      </div>
+    </div>
+
+    <div class="panel panel-5">
+      <div class="card">
+        <h2>Assessment config</h2>
+        <div class="field" style="margin-top:12px">
+          <textarea id="assessConf" class="mono" rows="22" readonly></textarea></div>
+      </div>
+      <div class="card">
+        <h2>Exploration task .conf</h2>
+        <div class="field" style="margin-top:12px">
+          <textarea id="taskConf" class="mono" rows="12" readonly></textarea></div>
+      </div>
+      <div class="actions"><label class="btn ghost" for="step-4">Back</label></div>
+    </div>
+
+  </section>
+
+  <section class="view-forum">
+    <div class="card">
+      <h2>Share a plan</h2>
+      <div class="field"><label>Your name</label><input type="text" value="Educator"></div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+        <span class="badge">Lv1 · Newcomer</span>
+      </div>
+      <div class="bar" style="margin-top:8px"><i style="width:0%"></i></div>
+      <div class="field"><label>Post title</label><input type="text" placeholder=""></div>
+      <div class="field"><label>Body (.conf or notes)</label>
+        <textarea rows="5" placeholder="Share your thoughts or attach your current plan"></textarea></div>
+      <div class="actions">
+        <button class="btn ghost" type="button">Attach current plan</button>
+        <button class="btn primary" type="button">Post</button>
+      </div>
+    </div>
+
+    <h2 style="font-family:var(--serif);margin:22px 2px 0;font-size:17px">Shared posts (2)</h2>
+
+    <div class="card post">
+      <div class="head"><span class="author">Ms. Tan</span><span class="badge">Lv2 · Contributor</span><span class="time">1h ago</span></div>
+      <h3>Grade 2 Math — arrays + word problems</h3>
+      <div class="field" style="margin-top:10px">
+        <textarea class="mono" rows="6" readonly># Capstone 2026 
+# Assessment Plan
+
+[lesson]
+grade = 2
+subject = Math
+topic = Learning Multiplication Through Pictures and Word Problems
+duration_minutes = 45
+
+[outcomes]
+LO1 = Draw rows and columns to represent multiplication equations
+LO2 = Solve simple multiplication word problems correctly</textarea>
+      </div>
+    </div>
+
+    <div class="card post">
+      <div class="head"><span class="author">Mr. Lee</span><span class="badge">Lv2 · Contributor</span><span class="time">2h ago</span></div>
+      <h3>Grade 4 Science — outdoor habitat walk</h3>
+      <div class="field" style="margin-top:10px">
+        <textarea class="mono" rows="6" readonly># Capstone 2026
+# Assessment Plan
+
+[lesson]
+grade = 4
+subject = Science
+topic = Outdoor Exploration: Observing Living Things in the Schoolyard Habitat
+duration_minutes = 60
+
+[outcomes]
+LO1 = Observe and record living things found in a local outdoor habitat
+LO2 = Classify the organisms observed by their observable features</textarea>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const parts = s => (s||"").split(",").map(x => x.trim()).filter(Boolean);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const SUF = ["1","2"];
+  let tasks = [];
+
+  const val = sel => { const el = $(sel); return el ? el.value : ""; };
+  const radio = name => { const el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : ""; };
+
+  function outcome(suf){
+    const dom = radio("dom"+suf) || "C";
+    return {
+      id: (val("#id"+suf).trim() || "LO"+suf),
+      desc: val("#desc"+suf).trim(),
+      domain: dom,
+      level: radio("lv"+dom.toLowerCase()+suf) || "1",
+      approach: radio("app"+suf) || "AfL",
+      activity: val("#act"+suf),
+      instrument: val("#ins"+suf),
+      q: val("#q"+suf),
+      m: val("#m"+suf),
+      mode: radio("mode"+suf) || "none",
+      r2: val("#r2_"+suf), r1: val("#r1_"+suf), r0: val("#r0_"+suf)
+    };
+  }
+
+  function buildAssess(){
+    const outs = SUF.map(outcome);
+    let s = "# " + val("#hdr").trim() + "\n# Assessment Plan\n\n";
+    s += "[lesson]\n";
+    s += "grade = " + val("#grade") + "\n";
+    s += "subject = " + val("#subject") + "\n";
+    s += "topic = " + val("#topic") + "\n";
+    s += "duration_minutes = " + val("#dur") + "\n\n";
+    s += "[outcomes]\n";
+    outs.forEach(o => { s += o.id + " = " + o.desc + "\n"; });
+    outs.forEach(o => {
+      s += "\n[" + o.id + "]\n";
+      s += "domain = " + o.domain + "\n";
+      s += "level = " + o.level + "\n";
+      s += "approach = " + o.approach + "\n";
+      s += "activity = " + o.activity + "\n";
+      s += "instrument = " + o.instrument + "\n";
+      s += "questions = " + o.q + "\n";
+      s += "marks_each = " + o.m + "\n";
+      if (o.mode === "peer") s += "peer_evaluation = true\n";
+      else if (o.mode === "independent") s += "independent = true\n";
+      s += "rubric.2 = " + o.r2 + "\n";
+      s += "rubric.1 = " + o.r1 + "\n";
+      s += "rubric.0 = " + o.r0 + "\n";
+    });
+    return s.replace(/\s+$/, "");
+  }
+
+  function buildTaskConf(){
+    const norm = s => parts(s).join(",");
+    let s = "# Exploration Task Plan\n";
+    s += "who=" + norm(val("#who")) + "\n";
+    s += "what=" + norm(val("#what")) + "\n";
+    s += "when=" + norm(val("#whenS")) + "\n";
+    s += "where=" + norm(val("#where")) + "\n";
+    s += "obj=" + norm(val("#obj"));
+    if (tasks.length){
+      s += "\n\n# Generated tasks\n";
+      s += tasks.map((t, i) => "task." + (i+1) + "=" + t).join("\n");
+    }
+    return s;
+  }
+
+  function generate(n){
+    const W = parts(val("#who")), A = parts(val("#what")), T = parts(val("#whenS")),
+          P = parts(val("#where")), O = parts(val("#obj"));
+    if (!A.length || !O.length){
+      tasks = ['Add at least one "what" verb and one "obj" to generate tasks.'];
+      return;
+    }
+    const res = [];
+    for (let i = 0; i < n*4 && res.length < n; i++){
+      const w = W.length ? pick(W) : null;
+      let sen = w ? cap(w) + ", " + pick(A) : cap(pick(A));
+      sen += " " + pick(O);
+      if (P.length) sen += " in the " + pick(P);
+      if (T.length) sen += " " + pick(T);
+      sen += ".";
+      if (res.indexOf(sen) === -1) res.push(sen);
+    }
+    tasks = res;
+  }
+
+  function render(){
+    SUF.forEach(suf => {
+      const o = outcome(suf);
+      const t = $("#title"+suf); if (t) t.textContent = o.id + " — Details";
+      const card = $("#dcard"+suf); if (card) card.dataset.dom = o.domain;
+    });
+    $("#assessConf").value = buildAssess();
+    $("#taskConf").value = buildTaskConf();
+    const ul = $("#taskList");
+    if (ul){
+      ul.innerHTML = "";
+      tasks.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    }
+  }
+
+  document.addEventListener("input", render);
+  document.addEventListener("change", render);
+  const gen = $("#genBtn");
+  if (gen) gen.addEventListener("click", () => { generate(5); render(); });
+
+  generate(5);
+  render();
+})();
+</script>
+</body>
+</html>

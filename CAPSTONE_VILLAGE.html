@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nature Village - Student ID 038XXXX</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;font-family:system-ui;background:#fff;color:#111;max-width:520px;margin-inline:auto;padding:16px}
+h1{font-size:20px}
+h1 a{float:right;font-size:13px;background:#FFFFFF;border:1px solid #ddd;color:#111;text-decoration:none;border-radius:16px;padding:8px 12px}
+#stats{display:flex;justify-content:space-around;text-align:center;margin:12px 0}
+#stats b{display:block;font-size:18px}
+#stats span{font-size:11px;color:#666}
+#msg{font-size:13px;color:#555;min-height:1.2em;margin:8px 0}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#dff0d8;padding:10px;border-radius:12px}
+.plot{aspect-ratio:1;border-radius:8px;background:#c9e8c0;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px dashed #9ccb90;position:relative}
+.plot.built{border-style:solid;border-color:#8fbf85;background:#bfe3b4}
+.plot canvas{width:80%;image-rendering:pixelated}
+.plot span{position:absolute;bottom:2px;font-size:9px;color:#3a5f33;width:100%;text-align:center;overflow:hidden;white-space:nowrap}
+.plot i{font-size:22px;color:#9ccb90;font-style:normal}
+#sheet{position:fixed;inset:auto 0 0 0;max-width:520px;margin-inline:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px #0003;padding:12px 16px;max-height:65vh;overflow:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(30%);opacity:0}}
+#sheet h3{margin:4px 0 10px;font-size:15px}
+#sheet .close{float:right;background:#FFFFFF;border:1px solid #ddd;border-radius:16px;padding:6px 10px;cursor:pointer}
+.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:8px 0}
+.item canvas{width:44px;image-rendering:pixelated;flex:none}
+.item .in{flex:1;font-size:13px}
+.item .in b{font-size:14px}
+.item .in small{color:#666;display:block}
+.item button{background:#FFFFFF;border:1px solid #ddd;border-radius:16px;padding:8px 12px;cursor:pointer;font-weight:600}
+.item button:disabled{background:#eee;color:#aaa;cursor:not-allowed}
+#pop{position:fixed;inset:0;background:#05050ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:in .5s;color:#fff}
+@keyframes in{from{opacity:0;transform:scale(.9)}}
+#pop canvas{width:min(60vw,240px);image-rendering:pixelated}
+#pop h2{font-family:monospace;letter-spacing:3px;text-align:center}
+</style></head><body>
+<h1>Nature Village <a href="CAPSTONE_SCALE.html">&larr; Badges</a></h1>
+<div id="stats"></div>
+<div id="msg"></div>
+<div id="grid"></div>
+<script>
+const CATS=["Hiking","Wildlife","Plants","Weather","Stargazing"];
+const PLOTS=12;
+
+
+const BART={
+ tent:{n:"#FF8C00",c:{O:"#FF8C00",D:"#5D4037"},p:[
+  ".....O.....",
+  "....OOO....",
+  "...OOOOO...",
+  "..OOOOOOO..",
+  "..OODDDOO..",
+  ".OOODDDOOO.",
+  "OOOODDDOOOO"]},
+ campfire:{n:"#FF8C00",c:{R:"#FF1744",O:"#FF8C00",Y:"#FFEA00",G:"#FFF9C4",B:"#8D6E63"},p:[
+  "....RR.....",
+  "....ROR....",
+  "...RROR....",
+  "...ROYOR...",
+  "..RROYORR..",
+  "..ROYGYOR..",
+  ".RROYYYORR.",
+  ".ROYYYYYOR.",
+  "..B.BBB.B..",
+  ".BBB...BBB."]},
+ garden:{n:"#FF9EB5",c:{P:"#FF9EB5",Y:"#FFEA00",R:"#FF1744",G:"#39A845",D:"#6D4C41"},p:[
+  ".P...Y...R.",
+  "PPP.YYY.RRR",
+  ".P...Y...R.",
+  ".G...G...G.",
+  ".G...G...G.",
+  "GGGGGGGGGGG",
+  "DDDDDDDDDDD"]},
+ well:{n:"#00BFFF",c:{D:"#B71C1C",B:"#8D6E63",S:"#90A4AE",C:"#00BFFF"},p:[
+  "...DDDDD...",
+  "..DDDDDDD..",
+  ".DDDDDDDDD.",
+  ".B.......B.",
+  ".B.......B.",
+  ".SSSSSSSSS.",
+  ".SCCCCCCCS.",
+  ".SSSSSSSSS.",
+  ".SSSSSSSSS."]},
+ farm:{n:"#39FF14",c:{B:"#8D6E63",G:"#39A845",D:"#6D4C41"},p:[
+  "B.B.B.B.B.B.B",
+  "BBBBBBBBBBBBB",
+  ".G.G.G.G.G.G.",
+  "DDDDDDDDDDDDD",
+  ".G.G.G.G.G.G.",
+  "DDDDDDDDDDDDD",
+  ".G.G.G.G.G.G.",
+  "DDDDDDDDDDDDD"]},
+ cabin:{n:"#FFD700",c:{D:"#5D4037",B:"#A0522D",Y:"#FFEA00",K:"#3E2723"},p:[
+  "....DDDDD....",
+  "...DDDDDDD...",
+  "..DDDDDDDDD..",
+  ".DDDDDDDDDDD.",
+  ".BBBBBBBBBBB.",
+  ".BBYBBKBBYBB.",
+  ".BBYBBKBBYBB.",
+  ".BBBBBKBBBBB.",
+  ".BBBBBKBBBBB."]},
+ windmill:{n:"#00E5FF",c:{B:"#8D6E63",R:"#D84315",T:"#EFD9B4",Y:"#FFEA00",K:"#5D4037"},p:[
+  "...B...B...",
+  "....B.B....",
+  ".....B.....",
+  "....B.B....",
+  "...B...B...",
+  "..RRRRRRR..",
+  "...TTTTT...",
+  "...TTTTT...",
+  "...TTYTT...",
+  "...TTTTT...",
+  "..TTTTTTT..",
+  "..TTTKTTT..",
+  "..TTTKTTT.."]},
+ watchtower:{n:"#FF1744",c:{R:"#FF1744",B:"#8D6E63",D:"#5D4037"},p:[
+  ".....R.....",
+  ".....RR....",
+  ".....B.....",
+  ".BBBBBBBBB.",
+  ".B.......B.",
+  ".B.......B.",
+  ".BBBBBBBBB.",
+  "...B...B...",
+  "...B...B...",
+  "...BBBBB...",
+  "...B...B...",
+  "..DD...DD.."]},
+ lodge:{n:"#FFD700",c:{D:"#5D4037",B:"#A0522D",Y:"#FFEA00",K:"#3E2723"},p:[
+  "...DDDDDDDDD...",
+  "..DDDDDDDDDDD..",
+  ".DDDDDDDDDDDDD.",
+  "DDDDDDDDDDDDDDD",
+  ".BBBBBBBBBBBBB.",
+  ".BYYBBKKKBBYYB.",
+  ".BYYBBKKKBBYYB.",
+  ".BBBBBKKKBBBBB.",
+  ".BBBBBKKKBBBBB."]},
+ fountain:{n:"#00E5FF",c:{C:"#00E5FF",S:"#90A4AE"},p:[
+  "..C...C...C..",
+  ".....CCC.....",
+  "....CCCCC....",
+  ".....SSS.....",
+  "....SSSSS....",
+  ".SSSSSSSSSSS.",
+  ".SCCCCCCCCCS.",
+  ".SSSSSSSSSSS.",
+  "..SSSSSSSSS.."]},
+ tree:{n:"#39FF14",c:{G:"#43A047",E:"#0B8A0B",R:"#FF1744",B:"#795548"},p:[
+  "....GGGGG....",
+  "..GGEGGGEGG..",
+  ".GGRGGGGGRGG.",
+  "GGGGGEGGGGGGG",
+  "GGGGGRGGGEGGG",
+  ".GGGGGGGGGGG.",
+  "..GGEGGGGGG..",
+  "....BBBB.....",
+  "....BBBB.....",
+  "....BBBB.....",
+  "....BBBB.....",
+  "...BBBBBB....",
+  "GGGGGGGGGGGGG"]},
+};
+
+const BUILDINGS=[
+ {id:"tent",name:"Tent",cost:25,lv:0},
+ {id:"campfire",name:"Campfire",cost:50,lv:0},
+ {id:"garden",name:"Flower Garden",cost:75,lv:1},
+ {id:"well",name:"Wishing Well",cost:100,lv:1},
+ {id:"farm",name:"Farm Plot",cost:150,lv:2},
+ {id:"cabin",name:"Log Cabin",cost:200,lv:2},
+ {id:"windmill",name:"Windmill",cost:250,lv:3},
+ {id:"watchtower",name:"Watchtower",cost:300,lv:4},
+ {id:"lodge",name:"Grand Lodge",cost:400,lv:5},
+ {id:"fountain",name:"Fountain",cost:500,lv:6},
+ {id:"tree",name:"Great Tree",cost:750,lv:8},
+];
+
+
+const S=JSON.parse(localStorage.badges||"0")||{counts:Object.fromEntries(CATS.map(c=>[c,0])),unlocked:[]};
+const total=CATS.reduce((a,c)=>a+(S.counts[c]||0),0), points=total*25, level=(points/100|0);
+
+
+const V=JSON.parse(localStorage.village||"0")||{plots:Array(PLOTS).fill(null),spent:0};
+while(V.plots.length<PLOTS)V.plots.push(null);
+const coins=()=>points-V.spent;
+const save=()=>localStorage.village=JSON.stringify(V);
+const msg=t=>document.getElementById("msg").textContent=t;
+const byId=id=>BUILDINGS.find(b=>b.id===id);
+
+function drawArt(cv,a){
+ cv.width=a.p[0].length;cv.height=a.p.length;
+ const x=cv.getContext("2d");
+ a.p.forEach((row,y)=>[...row].forEach((ch,i)=>{if(a.c[ch]){x.fillStyle=a.c[ch];x.fillRect(i,y,1,1)}}));
+}
+
+function pop(b){
+ const d=document.createElement("div");d.id="pop";d.onclick=()=>d.remove();
+ const a=BART[b.id],neon=a.n;
+ d.innerHTML=`<canvas></canvas><h2 style="color:${neon};text-shadow:0 0 24px ${neon}">${b.name.toUpperCase()}</h2><p>BUILT — tap to close</p>`;
+ drawArt(d.querySelector("canvas"),a);
+ document.body.append(d);
+}
+
+function openShop(plot){
+ closeShop();
+ const d=document.createElement("div");d.id="sheet";
+ d.innerHTML=`<button class="close" onclick="closeShop()">Close</button><h3>Build on plot ${plot+1} — ${coins()} coins</h3>`;
+ BUILDINGS.forEach(b=>{
+  const locked=level<b.lv, poor=coins()<b.cost;
+  const it=document.createElement("div");it.className="item";
+  it.innerHTML=`<canvas></canvas><div class="in"><b>${b.name}</b> — ${b.cost} coins${b.lv?`<small>needs level ${b.lv}</small>`:""}</div>
+  <button ${locked||poor?"disabled":""}>${locked?"Lv "+b.lv:poor?"Need coins":"Build"}</button>`;
+  drawArt(it.querySelector("canvas"),BART[b.id]);
+  it.querySelector("button").onclick=()=>build(plot,b);
+  d.append(it);
+ });
+ document.body.append(d);
+}
+function closeShop(){const d=document.getElementById("sheet");if(d)d.remove()}
+
+function build(plot,b){
+ if(coins()<b.cost||level<b.lv)return;
+ V.plots[plot]=b.id;V.spent+=b.cost;save();closeShop();
+ msg(`Built a ${b.name}!`);pop(b);render();
+}
+
+function inspect(plot){
+ const b=byId(V.plots[plot]);
+ if(confirm(`${b.name}\nRemove it and refund ${b.cost} coins?`)){
+  V.plots[plot]=null;V.spent-=b.cost;save();
+  msg(`Removed ${b.name} (+${b.cost} coins back)`);render();
+ }
+}
+
+function render(){
+ stats.innerHTML=[["COINS",coins()],["LV",level],["BUILDINGS",V.plots.filter(Boolean).length+"/"+PLOTS],["VILLAGERS",V.plots.filter(Boolean).length*2]]
+  .map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+ grid.innerHTML="";
+ V.plots.forEach((id,i)=>{
+  const p=document.createElement("div");p.className="plot"+(id?" built":"");
+  if(id){
+   const c=document.createElement("canvas");drawArt(c,BART[id]);p.append(c);
+   const s=document.createElement("span");s.textContent=byId(id).name;p.append(s);
+   p.onclick=()=>inspect(i);
+  }else{
+   p.innerHTML="<i>+</i>";p.onclick=()=>openShop(i);
+  }
+  grid.append(p);
+ });
+ if(!total)msg("No coins yet — log activities on the Badges page first!");
+}
+render();
+</script></body></html>
